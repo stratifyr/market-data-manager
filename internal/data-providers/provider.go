@@ -21,6 +21,8 @@ func New(app *gofr.App) (Provider, error) {
 	switch app.Config.Get("MARKET_DATA_PROVIDER") {
 	case "DHAN_MARKET_API":
 		return NewDhanHQClient(app)
+	case "ANGELONE_SMART_API":
+		return NewAngelOneSmartAPIClient(app)
 	default:
 		return nil, errors.New("invalid MARKET_DATA_PROVIDER")
 	}

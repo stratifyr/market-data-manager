@@ -24,7 +24,7 @@ import (
 	"gofr.dev/pkg/gofr/service"
 )
 
-type client struct {
+type dhanClient struct {
 	clientID          string
 	pin               string
 	totpSecret        string
@@ -33,7 +33,7 @@ type client struct {
 	accessToken       atomic.Value
 }
 
-func NewDhanHQClient(app *gofr.App) (*client, error) {
+func NewDhanHQClient(app *gofr.App) (*dhanClient, error) {
 	app.AddHTTPService("dhan-api", "https://api.dhan.co")
 	app.AddHTTPService("dhan-auth-api", "https://auth.dhan.co")
 
@@ -62,7 +62,7 @@ func NewDhanHQClient(app *gofr.App) (*client, error) {
 		return nil, err
 	}
 
-	return &client{
+	return &dhanClient{
 		clientID:          clientID,
 		pin:               pin,
 		totpSecret:        totpSecret,
@@ -71,7 +71,7 @@ func NewDhanHQClient(app *gofr.App) (*client, error) {
 	}, nil
 }
 
-func (c *client) EquityLTP(ctx *gofr.Context, symbols []string) (map[string]float64, error) {
+func (c *dhanClient) EquityLTP(ctx *gofr.Context, symbols []string) (map[string]float64, error) {
 	if len(symbols) > 1000 {
 		return nil, errors.New("max limit is 1000 for bulk ltp fetch")
 	}
@@ -135,7 +135,7 @@ func (c *client) EquityLTP(ctx *gofr.Context, symbols []string) (map[string]floa
 	return ltpData, nil
 }
 
-func (c *client) EquityOHLCV(ctx *gofr.Context, symbols []string) (map[string]*OHLCVData, error) {
+func (c *dhanClient) EquityOHLCV(ctx *gofr.Context, symbols []string) (map[string]*OHLCVData, error) {
 	if len(symbols) > 1000 {
 		return nil, errors.New("max limit is 1000 for bulk ltp fetch")
 	}
@@ -211,7 +211,7 @@ func (c *client) EquityOHLCV(ctx *gofr.Context, symbols []string) (map[string]*O
 	return ohlcData, nil
 }
 
-func (c *client) EquityHistoricalOHLCV(ctx *gofr.Context, symbol string, startDate, endDate time.Time) ([]*HistoricalOHLCV, error) {
+func (c *dhanClient) EquityHistoricalOHLCV(ctx *gofr.Context, symbol string, startDate, endDate time.Time) ([]*HistoricalOHLCV, error) {
 	accessToken, err := c.getAccessToken(ctx)
 	if err != nil {
 		return nil, err
@@ -277,7 +277,7 @@ func (c *client) EquityHistoricalOHLCV(ctx *gofr.Context, symbol string, startDa
 	return historicalData, nil
 }
 
-func (c *client) IndexValue(ctx *gofr.Context, indexNames []string) (map[string]float64, error) {
+func (c *dhanClient) IndexValue(ctx *gofr.Context, indexNames []string) (map[string]float64, error) {
 	if len(indexNames) > 1000 {
 		return nil, errors.New("max limit is 1000 for /v2/marketfeed/ltp")
 	}
@@ -341,7 +341,7 @@ func (c *client) IndexValue(ctx *gofr.Context, indexNames []string) (map[string]
 	return valueData, nil
 }
 
-func (c *client) IndexOHLCV(ctx *gofr.Context, indexNames []string) (map[string]*OHLCVData, error) {
+func (c *dhanClient) IndexOHLCV(ctx *gofr.Context, indexNames []string) (map[string]*OHLCVData, error) {
 	if len(indexNames) > 1000 {
 		return nil, errors.New("max limit is 1000 for /v2/marketfeed/quote")
 	}
@@ -417,7 +417,7 @@ func (c *client) IndexOHLCV(ctx *gofr.Context, indexNames []string) (map[string]
 	return ohlcData, nil
 }
 
-func (c *client) IndexHistoricalOHLCV(ctx *gofr.Context, indexName string, startDate, endDate time.Time) ([]*HistoricalOHLCV, error) {
+func (c *dhanClient) IndexHistoricalOHLCV(ctx *gofr.Context, indexName string, startDate, endDate time.Time) ([]*HistoricalOHLCV, error) {
 	accessToken, err := c.getAccessToken(ctx)
 	if err != nil {
 		return nil, err
@@ -483,7 +483,7 @@ func (c *client) IndexHistoricalOHLCV(ctx *gofr.Context, indexName string, start
 	return historicalData, nil
 }
 
-func (c *client) getAccessToken(ctx *gofr.Context) (string, error) {
+func (c *dhanClient) getAccessToken(ctx *gofr.Context) (string, error) {
 	token, ok := c.accessToken.Load().(string)
 	if ok && !c.isTokenExpired(token) {
 		return token, nil
@@ -499,7 +499,7 @@ func (c *client) getAccessToken(ctx *gofr.Context) (string, error) {
 	return newToken, nil
 }
 
-func (c *client) isTokenExpired(tokenString string) bool {
+func (c *dhanClient) isTokenExpired(tokenString string) bool {
 	var claims jwt.MapClaims
 
 	_, _, err := jwt.NewParser().ParseUnverified(tokenString, &claims)
@@ -515,7 +515,7 @@ func (c *client) isTokenExpired(tokenString string) bool {
 	return exp.Before(time.Now().UTC())
 }
 
-func (c *client) generateAccessToken(ctx *gofr.Context) (string, error) {
+func (c *dhanClient) generateAccessToken(ctx *gofr.Context) (string, error) {
 	params := map[string]any{"dhanClientId": c.clientID, "pin": c.pin, "totp": c.generateTOTP()}
 
 	resp, err := ctx.GetHTTPService("dhan-auth-api").Post(ctx, "app/generateAccessToken", params, nil)
@@ -548,7 +548,7 @@ func (c *client) generateAccessToken(ctx *gofr.Context) (string, error) {
 	return res.AccessToken, nil
 }
 
-func (c *client) generateTOTP() string {
+func (c *dhanClient) generateTOTP() string {
 	now := time.Now()
 
 	// If less than 5 seconds remain in the current TOTP window, wait for the next window.
