@@ -16,11 +16,17 @@ import (
 
 type daemon struct {
 	dataProvider          dataProviders.Provider
+	usDataProvider        dataProviders.USProvider
 	securityServiceClient client.SecurityServiceClient
 }
 
-func NewDaemon(dataProvider dataProviders.Provider, securityServiceClient client.SecurityServiceClient) *daemon {
-	return &daemon{dataProvider: dataProvider, securityServiceClient: securityServiceClient}
+func NewDaemon(dataProvider dataProviders.Provider, usDataProvider dataProviders.USProvider,
+	securityServiceClient client.SecurityServiceClient) *daemon {
+	return &daemon{
+		dataProvider:          dataProvider,
+		usDataProvider:        usDataProvider,
+		securityServiceClient: securityServiceClient,
+	}
 }
 
 func (d *daemon) Start(ctx *gofr.Context) error {
@@ -65,7 +71,7 @@ func (d *daemon) processMarketDataJob(ctx *gofr.Context) error {
 
 	ctx.Logger.Infof("processing %s job id:%d", strings.ToLower(job.Type), job.Id)
 
-	jobProcessor, err := GetJobProcessor(job.Type, d.dataProvider, d.securityServiceClient)
+	jobProcessor, err := GetJobProcessor(job.Type, d.dataProvider, d.usDataProvider, d.securityServiceClient)
 	if err != nil {
 		return err
 	}

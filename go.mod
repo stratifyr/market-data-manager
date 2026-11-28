@@ -4,8 +4,8 @@ go 1.26.0
 
 require (
 	github.com/golang-jwt/jwt/v5 v5.3.1
-	github.com/stratifyr/security-service-client v0.0.0-20261125191046-19e032e5af70
-	github.com/stratifyr/security-service-proto v0.0.0-20261125181726-4ec125b4a98c
+	github.com/stratifyr/security-service-client v0.0.0-20261128100819-5772973f3057
+	github.com/stratifyr/security-service-proto v0.0.0-20261128093758-acab0f467438
 	gofr.dev v1.59.0
 )
 

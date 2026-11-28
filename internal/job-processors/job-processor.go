@@ -13,15 +13,27 @@ import (
 )
 
 const (
-	LoadSecurities        = "LOAD_SECURITIES"
-	LoadSecurityValues    = "LOAD_SECURITY_VALUES"
-	LoadSecurityStats     = "LOAD_SECURITY_STATS"
-	LoadSecurityShares    = "LOAD_SECURITY_SHARES"
-	BackfillSecurityStats = "BACKFILL_SECURITY_STATS"
-	LoadIndices           = "LOAD_INDICES"
-	LoadIndexValues       = "LOAD_INDEX_VALUES"
-	LoadIndexStats        = "LOAD_INDEX_STATS"
-	BackfillIndexStats    = "BACKFILL_INDEX_STATS"
+	LoadSecurities          = "LOAD_SECURITIES"
+	LoadSecurityValues      = "LOAD_SECURITY_VALUES"
+	LoadSecurityStats       = "LOAD_SECURITY_STATS"
+	LoadSecurityShares      = "LOAD_SECURITY_SHARES"
+	BackfillSecurityStats   = "BACKFILL_SECURITY_STATS"
+	LoadIndices             = "LOAD_INDICES"
+	LoadIndexValues         = "LOAD_INDEX_VALUES"
+	LoadIndexStats          = "LOAD_INDEX_STATS"
+	BackfillIndexStats      = "BACKFILL_INDEX_STATS"
+	LoadUsSecurities        = "LOAD_US_SECURITIES"
+	LoadUsSecurityValues    = "LOAD_US_SECURITY_VALUES"
+	LoadUsSecurityStats     = "LOAD_US_SECURITY_STATS"
+	LoadUsSecurityShares    = "LOAD_US_SECURITY_SHARES"
+	BackfillUsSecurityStats = "BACKFILL_US_SECURITY_STATS"
+	LoadUsIndices           = "LOAD_US_INDICES"
+	LoadUsIndexValues       = "LOAD_US_INDEX_VALUES"
+	LoadUsIndexStats        = "LOAD_US_INDEX_STATS"
+	BackfillUsIndexStats    = "BACKFILL_US_INDEX_STATS"
+
+	ExchangeNSE    = "NSE"
+	ExchangeNASDAQ = "NASDAQ"
 )
 
 type JobProcessor interface {
@@ -35,7 +47,8 @@ type Logs struct {
 	Errors  []string          `json:"errors"`
 }
 
-func GetJobProcessor(marketDataJob string, dataProvider dataProviders.Provider, securityServiceClient client.SecurityServiceClient) (JobProcessor, error) {
+func GetJobProcessor(marketDataJob string, dataProvider dataProviders.Provider, usDataProvider dataProviders.USProvider,
+	securityServiceClient client.SecurityServiceClient) (JobProcessor, error) {
 	switch marketDataJob {
 	case LoadSecurities:
 		return NewSecuritiesLoader(securityServiceClient), nil
@@ -55,6 +68,12 @@ func GetJobProcessor(marketDataJob string, dataProvider dataProviders.Provider, 
 		return NewIndexStatsLoader(dataProvider, securityServiceClient), nil
 	case BackfillIndexStats:
 		return NewIndexStatsBackfiller(dataProvider, securityServiceClient), nil
+	case LoadUsSecurityValues:
+		return NewUsSecurityValuesLoader(usDataProvider, securityServiceClient), nil
+	case LoadUsSecurityStats:
+		return NewUsSecurityStatsLoader(usDataProvider, securityServiceClient), nil
+	case BackfillUsSecurityStats:
+		return NewUsSecurityStatsBackfiller(usDataProvider, securityServiceClient), nil
 	default:
 		return nil, fmt.Errorf("invalid market data job type: %s", marketDataJob)
 	}

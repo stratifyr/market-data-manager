@@ -37,16 +37,18 @@ func (s *securityStatsBackfiller) Process(ctx *gofr.Context) (logs *Logs, err er
 	}
 
 	var (
-		symbols       = make([]string, len(securities))
+		symbols       = make([]string, 0, len(securities))
 		securityIDMap = make(map[string]int32)
 	)
 
 	for i := range securities {
-		symbols[i] = securities[i].Symbol
-		securityIDMap[securities[i].Symbol] = securities[i].Id
+		if securities[i].Exchange == ExchangeNSE {
+			symbols = append(symbols, securities[i].Symbol)
+			securityIDMap[securities[i].Symbol] = securities[i].Id
+		}
 	}
 
-	marketDays, err := s.securityServiceClient.GetMarketDays(ctx, startDate, endDate)
+	marketDays, err := s.securityServiceClient.GetMarketDays(ctx, ExchangeNSE, startDate, endDate)
 	if err != nil {
 		return logs, err
 	}

@@ -30,10 +30,12 @@ func (l *securityValuesLoader) Process(ctx *gofr.Context) (logs *Logs, err error
 		return logs, err
 	}
 
-	var symbols = make([]string, len(securities))
+	var symbols = make([]string, 0, len(securities))
 
 	for i := range securities {
-		symbols[i] = securities[i].Symbol
+		if securities[i].Exchange == ExchangeNSE {
+			symbols = append(symbols, securities[i].Symbol)
+		}
 	}
 
 	ltpValues, err := l.dataProvider.EquityLTP(ctx, symbols)

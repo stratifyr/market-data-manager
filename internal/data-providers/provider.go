@@ -17,6 +17,11 @@ type Provider interface {
 	IndexHistoricalOHLCV(ctx *gofr.Context, symbol string, startDate, endDate time.Time) ([]*HistoricalOHLCV, error)
 }
 
+type USProvider interface {
+	Provider
+	ExchangeRate(ctx *gofr.Context) (float64, error)
+}
+
 func New(app *gofr.App) (Provider, error) {
 	switch app.Config.Get("MARKET_DATA_PROVIDER") {
 	case "DHAN_MARKET_API":
@@ -25,6 +30,15 @@ func New(app *gofr.App) (Provider, error) {
 		return NewAngelOneSmartAPIClient(app)
 	default:
 		return nil, errors.New("invalid MARKET_DATA_PROVIDER")
+	}
+}
+
+func NewUS(app *gofr.App) (USProvider, error) {
+	switch app.Config.Get("US_MARKET_DATA_PROVIDER") {
+	case "TWELVE_DATA_API":
+		return NewTwelveDataClient(app)
+	default:
+		return nil, errors.New("invalid US_MARKET_DATA_PROVIDER")
 	}
 }
 

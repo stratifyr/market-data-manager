@@ -27,7 +27,7 @@ func (s *indexStatsLoader) Process(ctx *gofr.Context) (logs *Logs, err error) {
 
 	today := time.Now()
 
-	marketDays, err := s.securityServiceClient.GetMarketDays(ctx, today, today)
+	marketDays, err := s.securityServiceClient.GetMarketDays(ctx, ExchangeNSE, today, today)
 	if err != nil {
 		return logs, err
 	}

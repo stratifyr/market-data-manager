@@ -46,7 +46,7 @@ func (s *indexStatsBackfiller) Process(ctx *gofr.Context) (logs *Logs, err error
 		indexIDMap[indices[i].Name] = indices[i].Id
 	}
 
-	marketDays, err := s.securityServiceClient.GetMarketDays(ctx, startDate, endDate)
+	marketDays, err := s.securityServiceClient.GetMarketDays(ctx, ExchangeNSE, startDate, endDate)
 	if err != nil {
 		return logs, err
 	}

@@ -27,7 +27,7 @@ func (s *securityStatsLoader) Process(ctx *gofr.Context) (logs *Logs, err error)
 
 	today := time.Now()
 
-	marketDays, err := s.securityServiceClient.GetMarketDays(ctx, today, today)
+	marketDays, err := s.securityServiceClient.GetMarketDays(ctx, ExchangeNSE, today, today)
 	if err != nil {
 		return logs, err
 	}
@@ -42,13 +42,15 @@ func (s *securityStatsLoader) Process(ctx *gofr.Context) (logs *Logs, err error)
 	}
 
 	var (
-		symbols       = make([]string, len(securities))
+		symbols       = make([]string, 0, len(securities))
 		securityIDMap = make(map[string]int32)
 	)
 
 	for i := range securities {
-		symbols[i] = securities[i].Symbol
-		securityIDMap[securities[i].Symbol] = securities[i].Id
+		if securities[i].Exchange == ExchangeNSE {
+			symbols = append(symbols, securities[i].Symbol)
+			securityIDMap[securities[i].Symbol] = securities[i].Id
+		}
 	}
 
 	ohlcvData, err := s.dataProvider.EquityOHLCV(ctx, symbols)
