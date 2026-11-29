@@ -71,6 +71,7 @@ func (l *indicesLoader) Process(ctx *gofr.Context) (logs *Logs, err error) {
 		}
 
 		payload := &pb.UpsertIndexRequest{
+			Exchange:    ExchangeNSE,
 			Name:        indexName,
 			SecurityIds: securityIDs,
 		}

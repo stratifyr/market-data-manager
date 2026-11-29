@@ -42,12 +42,15 @@ func (s *indexStatsLoader) Process(ctx *gofr.Context) (logs *Logs, err error) {
 	}
 
 	var (
-		indexNames = make([]string, len(indices))
+		indexNames = make([]string, 0, len(indices))
 		indexIDMap = make(map[string]int32)
 	)
 
 	for i := range indices {
-		indexNames[i] = indices[i].Name
+		if indices[i].Exchange == ExchangeNSE {
+			indexNames = append(indexNames, indices[i].Name)
+		}
+
 		indexIDMap[indices[i].Name] = indices[i].Id
 	}
 

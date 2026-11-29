@@ -43,7 +43,7 @@ func (c *twelveDataClient) EquityLTP(ctx *gofr.Context, symbols []string) (map[s
 				return errors.New("failed GET /price, err: " + err.Error())
 			}
 
-			time.Sleep(time.Second)
+			time.Sleep(8 * time.Second)
 
 			defer resp.Body.Close()
 
@@ -91,7 +91,7 @@ func (c *twelveDataClient) EquityOHLCV(ctx *gofr.Context, symbols []string) (map
 				return errors.New("failed GET /quote, err: " + err.Error())
 			}
 
-			time.Sleep(time.Second)
+			time.Sleep(8 * time.Second)
 
 			defer resp.Body.Close()
 
@@ -147,6 +147,8 @@ func (c *twelveDataClient) EquityHistoricalOHLCV(ctx *gofr.Context, symbol strin
 	if err != nil {
 		return nil, errors.New("failed GET /time_series, err: " + err.Error())
 	}
+
+	time.Sleep(8 * time.Second)
 
 	if resp.StatusCode != 200 {
 		b, _ := io.ReadAll(resp.Body)

@@ -30,13 +30,15 @@ func (l *indexValuesLoader) Process(ctx *gofr.Context) (logs *Logs, err error) {
 	}
 
 	var (
-		indexNames = make([]string, len(indices))
+		indexNames = make([]string, 0, len(indices))
 	)
 
 	for i := range indices {
-		indexNames[i] = indices[i].Name
+		if indices[i].Exchange == ExchangeNSE {
+			indexNames = append(indexNames, indices[i].Name)
+		}
 	}
-
+	
 	valuesMap, err := l.dataProvider.IndexValue(ctx, indexNames)
 	if err != nil {
 		return logs, err
