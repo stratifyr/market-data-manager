@@ -2,7 +2,6 @@ package jobprocessors
 
 import (
 	"fmt"
-	"time"
 
 	"github.com/stratifyr/security-service-proto/go/pb"
 	"gofr.dev/pkg/gofr"
@@ -43,12 +42,12 @@ func (l *usSecurityValuesLoader) Process(ctx *gofr.Context) (logs *Logs, err err
 		return logs, err
 	}
 
-	time.Sleep(1 * time.Second)
-
-	ohlcvValues, err := l.dataProvider.EquityOHLCV(ctx, symbols)
-	if err != nil {
-		return logs, err
-	}
+	//time.Sleep(1 * time.Second)
+	//
+	//ohlcvValues, err := l.dataProvider.EquityOHLCV(ctx, symbols)
+	//if err != nil {
+	//	return logs, err
+	//}
 
 	for i := range symbols {
 		ltp, ok := ltpValues[symbols[i]]
@@ -57,16 +56,16 @@ func (l *usSecurityValuesLoader) Process(ctx *gofr.Context) (logs *Logs, err err
 			continue
 		}
 
-		ohlcv, ok := ohlcvValues[symbols[i]]
-		if !ok {
-			logs.Errors = append(logs.Errors, fmt.Sprintf("%s volume data not found", symbols[i]))
-			continue
-		}
+		//ohlcv, ok := ohlcvValues[symbols[i]]
+		//if !ok {
+		//	logs.Errors = append(logs.Errors, fmt.Sprintf("%s volume data not found", symbols[i]))
+		//	continue
+		//}
 
 		payload := &pb.UpsertSecurityRequest{
 			Symbol: symbols[i],
 			Ltp:    ltp,
-			Volume: int64(ohlcv.Volume),
+			Volume: 0,
 		}
 
 		if err = l.securityServiceClient.UpsertSecurity(ctx, payload); err != nil {

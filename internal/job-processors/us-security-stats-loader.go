@@ -25,7 +25,7 @@ func (s *usSecurityStatsLoader) Process(ctx *gofr.Context) (logs *Logs, err erro
 	logs = initializeJobLogs(LoadUsSecurityStats)
 	defer func() { recordJobCompletionLogs(logs, err) }()
 
-	today := time.Now()
+	today := time.Now().AddDate(0, 0, -1)
 
 	marketDays, err := s.securityServiceClient.GetMarketDays(ctx, ExchangeNASDAQ, today, today)
 	if err != nil {

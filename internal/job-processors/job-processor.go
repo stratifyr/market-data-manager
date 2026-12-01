@@ -79,11 +79,11 @@ func GetJobProcessor(marketDataJob string, dataProvider dataProviders.Provider, 
 	case LoadUsIndices:
 		return NewUsIndicesLoader(securityServiceClient), nil
 	case LoadUsIndexValues:
-		return NewUsIndexValuesLoader(securityServiceClient), nil
+		return NewUsIndexValuesLoader(usDataProvider, securityServiceClient), nil
 	case LoadUsIndexStats:
-		return NewUsIndexStatsLoader(securityServiceClient), nil
+		return NewUsIndexStatsLoader(usDataProvider, securityServiceClient), nil
 	case BackfillUsIndexStats:
-		return NewUsIndexStatsBackfiller(securityServiceClient), nil
+		return NewUsIndexStatsBackfiller(usDataProvider, securityServiceClient), nil
 	default:
 		return nil, fmt.Errorf("invalid market data job type: %s", marketDataJob)
 	}
