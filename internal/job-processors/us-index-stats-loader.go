@@ -45,7 +45,7 @@ func (s *usIndexStatsLoader) Process(ctx *gofr.Context) (logs *Logs, err error) 
 	)
 
 	for i := range indices {
-		if indices[i].Exchange == ExchangeNSE {
+		if indices[i].Exchange == ExchangeNASDAQ {
 			indexNames = append(indexNames, indices[i].Name)
 		}
 
